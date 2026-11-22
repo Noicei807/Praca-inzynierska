@@ -11,7 +11,10 @@ import {
   decrementBookQuantityInDb,
   getUserRentalsFromDb,
   getPendingRentalsFromDb,
-  approveRentalInDb
+  approveRentalInDb,
+  findRentalByIdInDb,
+  returnRentalInDb,
+  incrementBookQuantityInDb
 } from './db/index.js';
 import { 
   dodajKsiazkeSchema, 
@@ -23,7 +26,8 @@ import {
   idParamSchema, 
   edytujKsiazkeSchema,
   logowanieSchema, 
-  rejestracjaSchema
+  rejestracjaSchema,
+  odpowiedzZwrotuSchema
 } from '../shared/index.js';
 import { 
   serializerCompiler, 
@@ -105,6 +109,50 @@ const sprawdzRoleAdmina = (decoded: any) => {
   return decoded;
 };
 
+// --- STAWKA KARY: 10 gr za każdy dzień zwłoki
+const STAWKA_KARY_DZIENNEJ = 0.10;
+const MS_NA_DZIEN = 24 * 60 * 60 * 1000;
+
+const naPoczatekDnia = (data: Date) => {
+  const d = new Date(data);
+  d.setHours(0, 0, 0, 0);
+  return d;
+};
+
+const obliczKare = (terminZwrotu: Date, dzisiaj: Date = new Date(), stawka: number = STAWKA_KARY_DZIENNEJ) => {
+  const dniZwloki = Math.floor((naPoczatekDnia(dzisiaj).getTime() - naPoczatekDnia(terminZwrotu).getTime()) / MS_NA_DZIEN);
+  return dniZwloki > 0 ? Math.round(dniZwloki * stawka * 100) / 100 : 0;
+};
+
+const sprawdzCzyWypozyczenieIstnieje = (wypozyczenie: any) => {
+  if (!wypozyczenie) throw new Error('Wypożyczenie nie istnieje');
+  return wypozyczenie;
+};
+
+const sprawdzCzyAktywne = (wypozyczenie: any) => {
+  if (wypozyczenie.status !== 'wypozyczone') throw new Error('Tę pozycję nie można zwrócić (status: ' + wypozyczenie.status + ')');
+  return wypozyczenie;
+};
+
+const sprawdzDostepDoZwrotu = (uzytkownik: any) => (wypozyczenie: any) => {
+  if (uzytkownik.rola !== 'admin' && wypozyczenie.uzytkownik_id !== uzytkownik.id) {
+    throw new Error('Odmowa dostępu. To nie jest Twoje wypożyczenie.');
+  }
+  return wypozyczenie;
+};
+
+const obsluzBladZwrotu = (reply: any) => (error: any) => {
+  const kod = error.message.includes('Odmowa') ? 403 : 400;
+  return reply.status(kod).send({ error: error.message });
+};
+
+const zwrocKsiazkeWDb = (dzisiaj: Date) => (wypozyczenie: any) => {
+  const kara = obliczKare(new Date(wypozyczenie.data_zwrotu), dzisiaj);
+  return returnRentalInDb(wypozyczenie.id, kara, dzisiaj)
+    .then(() => incrementBookQuantityInDb(wypozyczenie.ksiazka_id))
+    .then(() => ({ kara }));
+};
+
 // --- 2. FUNKCJE WYŻSZEGO RZĘDU (Currying) ---
 
 const filterByYearRange = (minYear: number | null, maxYear: number | null) => (books: any[]) =>
@@ -182,7 +230,6 @@ const porownajHaslo = (hasloSurowe: string) => async (uzytkownikZBazy: any) => {
 const obsluzBladMiddleware = (reply: any) => (error: any) => {
   const statusCode = error.message.includes('Odmowa dostępu') ? 403 : 401;
   reply.status(statusCode).send({ error: error.message });
-  return Promise.reject(error);
 };
 
 const obsluzBladAutoryzacji = (reply: any) => (error: any) => {
@@ -395,6 +442,29 @@ fastify.put('/api/wypozyczenia/zatwierdz/:id', {
     .then(sformatujOdpowiedz('Wypożyczenie zostało zatwierdzone. Czas na oddanie: 2 miesiące.'))
     .then(wynik => reply.send(wynik))
     .catch(handleError(reply));
+});
+
+// --- ZWROT KSIĄŻKI (przed terminem lub z karą) ---
+
+fastify.put('/api/wypozyczenia/zwrot/:id', {
+  schema: { params: idParamSchema, response: { 200: odpowiedzZwrotuSchema } },
+  preHandler: autoryzacjaUzytkownika
+}, (request, reply) => {
+  const dzisiaj = new Date();
+  return Promise.resolve(request.params as any)
+    .then((params) => params.id)
+    .then(findRentalByIdInDb)
+    .then(sprawdzCzyWypozyczenieIstnieje)
+    .then(sprawdzDostepDoZwrotu(request.user))
+    .then(sprawdzCzyAktywne)
+    .then(zwrocKsiazkeWDb(dzisiaj))
+    .then((wynik) => reply.send({
+      wiadomosc: wynik.kara > 0
+        ? `Książka zwrócona. Kara za zwłokę: ${wynik.kara.toFixed(2)} zł`
+        : 'Książka zwrócona przed terminem. Bez kary.',
+      kara: wynik.kara
+    }))
+    .catch(obsluzBladZwrotu(reply));
 });
 
 // --- 5. URUCHOMIENIE SERWERA ---

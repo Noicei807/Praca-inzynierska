@@ -99,6 +99,8 @@ export const getUserRentalsFromDb = (uzytkownikId: number) =>
       w.id as wypozyczenie_id, 
       w.data_wypozyczenia, 
       w.data_zwrotu, 
+      w.data_oddania,
+      w.kara,
       w.status, 
       k.id as ksiazka_id, 
       k.tytul, 
@@ -132,4 +134,24 @@ export const approveRentalInDb = (wypozyczenieId: number, dataZwrotu: Date) =>
   pool.query<mysql.ResultSetHeader>(
     'UPDATE wypozyczenia SET status = ?, data_zwrotu = ? WHERE id = ?',
     ['wypozyczone', dataZwrotu, wypozyczenieId]
+  ).then(([result]) => result);
+
+  // --- FUNKCJE DLA ZWROTU KSIĄŻKI
+
+export const findRentalByIdInDb = (wypozyczenieId: number) =>
+  pool.query<mysql.RowDataPacket[]>(
+    'SELECT id, uzytkownik_id, ksiazka_id, status, data_zwrotu FROM wypozyczenia WHERE id = ?',
+    [wypozyczenieId]
+  ).then(([rows]) => (rows.length > 0 ? rows[0] : null));
+
+export const returnRentalInDb = (wypozyczenieId: number, kara: number, dataOddania: Date) =>
+  pool.query<mysql.ResultSetHeader>(
+    "UPDATE wypozyczenia SET status = 'zwrocone', data_oddania = ?, kara = ? WHERE id = ?",
+    [dataOddania, kara, wypozyczenieId]
+  ).then(([result]) => result);
+
+export const incrementBookQuantityInDb = (ksiazkaId: number) =>
+  pool.query<mysql.ResultSetHeader>(
+    'UPDATE ksiazki SET ilosc = ilosc + 1 WHERE id = ?',
+    [ksiazkaId]
   ).then(([result]) => result);

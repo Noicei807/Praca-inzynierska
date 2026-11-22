@@ -71,3 +71,9 @@ export const logowanieSchema = z.object({
 export const wypozyczenieSchema = z.object({
   ksiazka_id: z.number().int().positive("Nieprawidłowe ID książki")
 });
+
+// --- ZWROT KSIĄŻKI
+export const odpowiedzZwrotuSchema = z.object({
+  wiadomosc: z.string(),
+  kara: z.number().min(0)
+});

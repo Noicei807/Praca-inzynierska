@@ -32,6 +32,8 @@ CREATE TABLE IF NOT EXISTS wypozyczenia (
     ksiazka_id int not null,
     data_wypozyczenia timestamp default current_timestamp,
     data_zwrotu timestamp null,
+    data_oddania datetime null,
+    kara decimal(10,2) not null default 0.00,
     status enum('oczekujace','wypozyczone','zwrocone') default 'oczekujace',
     foreign key (uzytkownik_id) references uzytkownicy(id),
     foreign key (ksiazka_id) references ksiazki(id)
