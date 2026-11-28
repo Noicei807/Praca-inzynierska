@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-// --- KSIĄŻKI ---
+// KSIĄŻKI
 export const dodajKsiazkeSchema = z.object({
   tytul: z.string().min(1, "Tytuł jest wymagany"),
   autor: z.string().min(1, "Autor jest wymagany"),
@@ -42,7 +42,7 @@ export const bladOdpowiedzSchema = z.object({
   szczegoly: z.any().optional()
 });
 
-// --- PANEL MODYFIKACJI ---
+// PANEL MODYFIKACJI
 export const idParamSchema = z.object({
   id: z.coerce.number().int().positive("ID musi być liczbą dodatnią")
 });
@@ -55,7 +55,7 @@ export const googleIdParamSchema = z.object({
   googleId: z.string().min(1, "Brak ID z Google Books")
 });
 
-// --- AUTORYZACJA
+// AUTORYZACJA
 export const rejestracjaSchema = z.object({
   imie: z.string().min(2, "Imię musi mieć min. 2 znaki"),
   nazwisko: z.string().min(2, "Nazwisko musi mieć min. 2 znaki"),
@@ -72,7 +72,7 @@ export const wypozyczenieSchema = z.object({
   ksiazka_id: z.number().int().positive("Nieprawidłowe ID książki")
 });
 
-// --- ZWROT KSIĄŻKI
+// ZWROT KSIĄŻKI
 export const odpowiedzZwrotuSchema = z.object({
   wiadomosc: z.string(),
   kara: z.number().min(0)
