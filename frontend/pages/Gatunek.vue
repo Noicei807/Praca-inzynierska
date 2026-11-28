@@ -108,7 +108,7 @@
       </div>
     </div>
 
-    <!-- MODAL - OKIENKO ZE SZCZEGÓŁAMI -->
+    <!-- OKIENKO ZE SZCZEGÓŁAMI -->
     <div v-if="pokazModal" class="modal-tlo" @click.self="zamknijModal">
       <div class="modal-zawartosc">
         <button class="modal-zamknij-x" @click="zamknijModal">&times;</button>
@@ -167,7 +167,7 @@ const ladowanieSzczegolow = ref(false);
 const szczegolyKsiazki = ref(null);
 const pelnyOpisGoogle = ref('');
 
-// --- 1. FUNKCJE EFEKTÓW UBOCZNYCH (Mutacje stanu UI) ---
+// 1. FUNKCJE EFEKTÓW UBOCZNYCH
 
 const ustawLadowanie = (stan) => () => { ladowanie.value = stan; };
 const ustawBrakWynikow = (stan) => () => { brakWynikow.value = stan; };
@@ -211,7 +211,7 @@ const aktualizujOpisWModalu = (data) => {
 const powiadomOBladzieKatalogu = () => alert("Błąd połączenia z bazą.");
 const powiadomOBladzieSzczegolow = (err) => console.warn("Pominięto szczegóły z API:", err?.message || err);
 
-// --- 2. POTOKI POBIERANIA KATALOGU ---
+// 2. POTOKI POBIERANIA KATALOGU 
 
 const budujZadaniePobieraniaKatalogu = (params) => $fetch('http://localhost:3001/api/ksiazki/lokalne', { query: params });
 
@@ -268,7 +268,7 @@ const zmienStrone = (nowaStrona) => {
   }
 };
 
-// --- 3. POTOKI MODALA I WYPOŻYCZEŃ ---
+// 3. POTOKI MODALA I WYPOŻYCZEŃ 
 
 const budujZadaniePobieraniaSzczegolow = (ksiazka) => 
   ksiazka.google_books_id 
