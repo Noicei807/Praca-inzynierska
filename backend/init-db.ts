@@ -24,22 +24,17 @@ const setupDatabase = async () => {
     
     const sql = fs.readFileSync(schemaPath, 'utf8');
 
-    // W pliku schema.sql mamy już DROP TABLE, więc wystarczy wykonać sam plik
     await pool.query(sql);
     console.log('✅ Sukces! Tabele w bazie zostały odświeżone.');
 
-    // --- TWORZENIE KONTA ADMINA ---
+    // TWORZENIE KONTA ADMINA 
     console.log('⏳ Dodaję konto administratora...');
     
     const adminEmail = 'admin@booktab.pl';
     const adminHasloJawn = 'admin123';
     
-    // Hashujemy hasło przed zapisem (login.vue i server.ts tego wymagają)
     const hasloHash = await bcrypt.hash(adminHasloJawn, 10);
 
-    // Wstawiamy admina. Używamy IGNORE, by skrypt nie wybuchł, jeśli admin już tam jest
-    // UWAGA: Upewnij się, że w schema.sql kolumna nazywa się 'haslo' (tak jak ustaliliśmy),
-    // a jeśli zostawiłeś starą nazwę, zmień w zapytaniu poniżej 'haslo' na 'haslo_hash'.
     await pool.query(
       `INSERT IGNORE INTO uzytkownicy (imie, nazwisko, email, haslo, rola) 
        VALUES (?, ?, ?, ?, ?)`,
