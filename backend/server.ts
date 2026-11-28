@@ -39,7 +39,7 @@ import 'dotenv/config';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 
-// Rozszerzenie typów Fastify, aby TS widział obiekt request.user
+// Rozszerzenie typow Fastify aby ts widział obiekt request.user
 declare module 'fastify' {
   interface FastifyRequest {
     user?: {
@@ -59,7 +59,7 @@ fastify.register(cors, {
 fastify.setValidatorCompiler(validatorCompiler);
 fastify.setSerializerCompiler(serializerCompiler);
 
-// --- 1. CZYSTE FUNKCJE POMOCNICZE (Pure Functions) ---
+//1. CZYSTE FUNKCJE POMOCNICZE
 
 const buildGoogleApiUrl = (query: string, apiKey: string = '') => {
   const klucz = apiKey ? `&key=${apiKey}` : '';
@@ -237,7 +237,7 @@ const obsluzBladAutoryzacji = (reply: any) => (error: any) => {
   return reply.status(kodBledu).send({ error: error.message });
 };
 
-// --- 3. FUNKCJE EFEKTÓW UBOCZNYCH (Side-Effects) ---
+// 3. FUNKCJE EFEKTÓW UBOCZNYCH
 
 const fetchGoogleData = async (url: string) => {
   const response = await fetch(url);
@@ -302,7 +302,7 @@ const zatwierdzIZmienDateDb = (wypozyczenieId: number) =>
   approveRentalInDb(wypozyczenieId, pobierzDateZaDwaMiesiace());
 
 
-// --- 4. ENDPOINTY (Potoki funkcyjne) ---
+// 4. ENDPOINTY 
 
 fastify.post('/api/auth/rejestracja', { schema: { body: rejestracjaSchema } }, (request, reply) => {
   return Promise.resolve(request.body as any)
@@ -402,8 +402,6 @@ fastify.delete('/api/ksiazki/lokalne/:id', {
     });
 });
 
-// --- NOWE ENDPOINTY: WYPOŻYCZENIA ---
-
 fastify.post('/api/wypozyczenia', {
   schema: { body: wypozyczenieSchema },
   preHandler: autoryzacjaUzytkownika
@@ -444,8 +442,6 @@ fastify.put('/api/wypozyczenia/zatwierdz/:id', {
     .catch(handleError(reply));
 });
 
-// --- ZWROT KSIĄŻKI (przed terminem lub z karą) ---
-
 fastify.put('/api/wypozyczenia/zwrot/:id', {
   schema: { params: idParamSchema, response: { 200: odpowiedzZwrotuSchema } },
   preHandler: autoryzacjaUzytkownika
@@ -467,7 +463,7 @@ fastify.put('/api/wypozyczenia/zwrot/:id', {
     .catch(obsluzBladZwrotu(reply));
 });
 
-// --- 5. URUCHOMIENIE SERWERA ---
+// 5. URUCHOMIENIE SERWERA 
 fastify.listen({ port: 3001 }, (err) => {
   if (err) {
     fastify.log.error(err);
