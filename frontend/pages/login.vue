@@ -33,7 +33,7 @@
 import { ref } from 'vue';
 import { logowanieSchema } from '../../shared/index.ts';
 
-// --- STAN LOKALNY ---
+// STAN LOKALNY 
 const form = ref({ email: '', haslo: '' });
 const ladowanie = ref(false);
 const bladKomunikat = ref('');
@@ -48,7 +48,7 @@ const wyciagnijBladZodLubApi = (error) =>
 const ustalSciezkeDlaRoli = (rola) => 
   rola === 'admin' ? '/admin-dodawanie-do-bazy' : '/';
 
-// --- 2. FUNKCJE EFEKTÓW UBOCZNYCH (Side-Effects) ---
+// 2. FUNKCJE EFEKTÓW UBOCZNYCH
 const ustawLadowanie = (stan) => () => { ladowanie.value = stan; };
 const czyscKomunikaty = () => { bladKomunikat.value = ''; };
 const ustawKomunikatBledu = (komunikat) => { bladKomunikat.value = komunikat; };
@@ -67,7 +67,7 @@ const zapiszTokenISesje = (odpowiedz) => {
 
 const PrzejdzDoStrony = (sciezka) => { navigateTo(sciezka); };
 
-// --- 3. GŁÓWNY POTOK FUNKCYJNY (Pipeline) ---
+// 3. GŁÓWNY POTOK FUNKCYJNY 
 const zaloguj = () => {
   czyscKomunikaty();
   ustawLadowanie(true)();
