@@ -64,12 +64,10 @@ onUnmounted(() =>{
   clearInterval(timer)
 })
 
-/* Przejścia do stron - używamy navigateTo dla błyskawicznego działania bez mrugania ekranu! */
 const PrzejdzDoStrony = (url) => {
   navigateTo(url);
 }
 
-/* Funkcja wyszukiwarki na stronie głównej */
 const frazaGlownej = ref('');
 const szukajZGlownej = () => {
   if(frazaGlownej.value.trim() !== '') {
